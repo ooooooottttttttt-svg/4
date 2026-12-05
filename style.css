@@ -1,0 +1,198 @@
+/* ---------- Основа ---------- */
+:root {
+  --blue: #1b71dc;
+  --white: #fff;
+  --black: #000;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--black); font-family: "Inter", "Helvetica Neue", Arial, sans-serif; }
+img { display: block; width: 100%; height: auto; }
+
+/* Плакат занимает всю ширину экрана */
+.poster { width: 100%; max-width: 2000px; margin: 0 auto; }
+
+/* ---------- Блоки ---------- */
+.block { position: relative; width: 100%; aspect-ratio: var(--ratio); }
+.bag   { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Вещь: положение и ширина в процентах от блока */
+.item { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- Бегущие строки (№6) ---------- */
+.band {
+  width: 82%; margin: 0 auto; background: var(--white); color: var(--blue);
+  font-weight: 800; font-size: clamp(14px, 2.6vw, 52px); line-height: 1.7;
+  overflow: hidden; white-space: nowrap;
+}
+.line { display: flex; width: max-content; }
+.line span { flex: none; padding-right: 0.5em; }
+.line-left  { animation: run-left 24s linear infinite; }
+.line-right { animation: run-right 30s linear infinite; }
+@keyframes run-left  { to { transform: translateX(-50%); } }
+@keyframes run-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* ---------- №1 Змейка: ваш бегунок едет вперёд-назад по молнии ---------- */
+.slider { animation: zip 8s infinite; }
+@keyframes zip {
+  0%, 8%   { left: var(--x);  animation-timing-function: ease-in-out; }
+  50%, 58% { left: var(--x2); animation-timing-function: ease-in-out; }
+  100%     { left: var(--x); }
+}
+
+/* ---------- Ручки (лёгкое письмо) ---------- */
+.pens { animation: nudge 2.4s ease-in-out infinite alternate; }
+@keyframes nudge { to { transform: translateX(1.5%) rotate(0.6deg); } }
+
+/* ---------- №2 Текст пишется и стирается ---------- */
+.write { animation: write 7s steps(24) infinite; }
+@keyframes write {
+  0%   { clip-path: inset(0 100% 0 0); }
+  45%  { clip-path: inset(0 0 0 0); }
+  65%  { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---------- №3 Секундомер: идёт время, потом звенит ---------- */
+.hands { animation: tick 8s linear infinite; }
+@keyframes tick { 0% { transform: rotate(0); } 75%, 100% { transform: rotate(270deg); } }
+.watch { transform-origin: 50% 60%; animation: ring 8s linear infinite; }
+@keyframes ring {
+  0%, 75% { transform: rotate(0); }
+  78%, 84%, 90%, 96% { transform: rotate(-5deg); }
+  81%, 87%, 93%, 99% { transform: rotate(5deg); }
+  100% { transform: rotate(0); }
+}
+
+/* ---------- №4 Чек: текст печатается, сумма растёт ---------- */
+.receipt { animation: print 8s steps(9) infinite; }
+@keyframes print {
+  0%   { clip-path: inset(0 0 100% 0); }
+  60%, 90% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 100% 0); }
+}
+.total { position: absolute; overflow: hidden; background: var(--white); color: var(--blue);
+  font: 700 clamp(7px, 1.05vw, 20px)/1 "Roboto Mono", monospace; text-align: right; }
+.roll { display: block; animation: sum 8s steps(5) infinite; }
+.roll i { display: block; font-style: normal; height: 100%; }
+@keyframes sum { 0% { transform: translateY(0); } 60%, 100% { transform: translateY(-83.33%); } }
+
+/* ---------- №5 Круги меняются на звёздочки ---------- */
+.shape { position: absolute; }
+.shape img { position: absolute; inset: 0; }
+.to-circle { animation: show 6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.25s); }
+.to-star   { animation: show 6s ease-in-out infinite reverse; animation-delay: calc(var(--i) * 0.25s); }
+@keyframes show {
+  0%, 35% { opacity: 1; transform: rotate(0) scale(1); }
+  50%, 85% { opacity: 0; transform: rotate(180deg) scale(0.4); }
+  100% { opacity: 1; transform: rotate(360deg) scale(1); }
+}
+
+/* ---------- Колыбель Ньютона (физика маятника) ----------
+   Один цикл = 4 четверти периода (q = 0,75 с):
+   1) левый шар падает вниз:      угол = A·cos(t)  → разгон, ease-in-sine
+   2) правый шар вылетает и падает: угол = A·sin(t) → вверх замедляется, вниз разгоняется
+   3) левый шар снова взлетает до A (и цикл повторяется)
+   Средние шары стоят на месте — импульс передаётся через них. */
+:root { --in: cubic-bezier(0.12, 0, 0.39, 0); --out: cubic-bezier(0.61, 1, 0.88, 1); }
+.swing-l { animation: swing-l 3s infinite; }
+.swing-r { animation: swing-r 3s infinite; }
+@keyframes swing-l {
+  0%   { transform: rotate(24deg); animation-timing-function: var(--in); }
+  25%  { transform: rotate(0);     animation-timing-function: linear; }
+  75%  { transform: rotate(0);     animation-timing-function: var(--out); }
+  100% { transform: rotate(24deg); }
+}
+@keyframes swing-r {
+  0%   { transform: rotate(0);      animation-timing-function: linear; }
+  25%  { transform: rotate(0);      animation-timing-function: var(--out); }
+  50%  { transform: rotate(-24deg); animation-timing-function: var(--in); }
+  75%  { transform: rotate(0);      animation-timing-function: linear; }
+  100% { transform: rotate(0); }
+}
+
+/* ---------- Бирки качаются ---------- */
+.tag { animation: sway 3.5s ease-in-out infinite alternate; }
+.tag-1 { transform-origin: 8% 30%; }
+.tag-2 { transform-origin: 15% 20%; }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+/* ---------- №7 Справка: подпись и печать ---------- */
+.sign { animation: sign 7s steps(20) infinite; }
+@keyframes sign { 0% { clip-path: inset(0 100% 0 0); } 40%, 100% { clip-path: inset(0 0 0 0); } }
+.stamp { animation: stamp 7s ease-in infinite; }
+@keyframes stamp {
+  0%, 45% { opacity: 0; transform: scale(3) rotate(-12deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(0); }
+  60%, 92% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ---------- Плеер, карточка с точками, чашка, наушники ---------- */
+.player { animation: bob 2.2s ease-in-out infinite alternate; }
+.dots   { animation: pulse 2.8s ease-in-out infinite; }
+.mug    { animation: bob 3.2s ease-in-out infinite alternate; }
+@keyframes bob   { to { transform: translateY(-2%) rotate(-0.8deg); } }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+
+/* Наушники стоят, из них вылетают ноты */
+.note { position: absolute; opacity: 0; animation: note 3.2s ease-out infinite; animation-delay: var(--d); }
+@keyframes note {
+  0%   { opacity: 0; transform: translate(-1.5vw, 1.5vw) scale(0.4) rotate(-20deg); }
+  20%  { opacity: 1; transform: none; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(2vw, -3.5vw) scale(1.15) rotate(18deg); }
+}
+
+/* Пар поднимается */
+.steam { animation: rise 3s ease-out infinite; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(12%); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14%); } }
+
+/* ---------- Чек-лист: зачёркиваются пункты ---------- */
+.strikes i { position: absolute; left: 21%; height: 0.3%; min-height: 1px; background: var(--white);
+  transform-origin: left; animation: strike 10s steps(6) infinite; animation-delay: calc(var(--k) * 0.35s); }
+.strikes { position: absolute; inset: 0; }
+@keyframes strike { 0% { transform: scaleX(0); } 20%, 80% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+/* ---------- Яблоко едят: откусы появляются, яблоко вздрагивает ---------- */
+.apple { transform-origin: 50% 60%; animation: chew 8s infinite; }
+.bite { position: absolute; width: 27%; height: 26%; border-radius: 50%; background: var(--blue); transform: scale(0); }
+.b1 { left: -10%; top: 38%; animation: bite1 8s infinite; }
+.b2 { left: 12%;  top: 84%; animation: bite2 8s infinite; }
+.b3 { left: 70%;  top: 10%; animation: bite3 8s infinite; }
+.b4 { left: 52%;  top: 86%; animation: bite4 8s infinite; }
+@keyframes bite1 { 0%, 11% { transform: scale(0); } 14% { transform: scale(1.1); } 16%, 90% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+@keyframes bite2 { 0%, 27% { transform: scale(0); } 30% { transform: scale(1.1); } 32%, 90% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+@keyframes bite3 { 0%, 43% { transform: scale(0); } 46% { transform: scale(1.1); } 48%, 90% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+@keyframes bite4 { 0%, 59% { transform: scale(0); } 62% { transform: scale(1.1); } 64%, 90% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+@keyframes chew {
+  0%, 11%, 17%, 27%, 33%, 43%, 49%, 59%, 65%, 100% { transform: none; }
+  13%, 29%, 45%, 61% { transform: translate(-2%, 1%) rotate(-5deg); }
+  15%, 31%, 47%, 63% { transform: translate(1%, 0) rotate(3deg); }
+  94% { transform: none; }
+  97% { transform: scale(1.06); }
+}
+
+/* ---------- №9 Цифры меняются ---------- */
+.card { position: absolute; overflow: hidden; background: var(--blue); border-radius: 6%; color: var(--white);
+  font-weight: 800; font-size: clamp(18px, 5vw, 100px); line-height: 1; }
+.col { display: block; }
+.col i { display: flex; align-items: center; justify-content: center; font-style: normal;
+  width: 100%; aspect-ratio: 348 / 594; } /* ячейка = размер карточки */
+.c-d .col { animation: d 10s steps(10) infinite; }
+.c-c .col { animation: c 10s steps(1) infinite; }
+.c-b .col { animation: b 10s steps(1) infinite; }
+.c-a .col { animation: a 10s steps(1) infinite; }
+@keyframes d { to { transform: translateY(-90.909%); } }
+@keyframes c { 0% { transform: translateY(0); } 1% { transform: translateY(-50%); } }
+@keyframes b { 0% { transform: translateY(0); } 1% { transform: translateY(-50%); } }
+@keyframes a { 0% { transform: translateY(0); } 1% { transform: translateY(-50%); } }
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 700px) {
+  .band { width: 94%; }
+}
+@media (min-width: 1800px) { .poster { max-width: 100%; } }
+
+/* Уважаем системную настройку «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
