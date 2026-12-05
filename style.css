@@ -1,0 +1,542 @@
+/*
+  Веб-плакат «Вакуум».
+  Все движения сделаны на CSS. JavaScript на странице нет.
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #000;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #000;
+  overflow-x: hidden;
+}
+
+.poster-page {
+  width: 100%;
+  background: #000;
+}
+
+/* Пропорции исходного макета сохраняются на всех экранах. */
+.poster-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5268 / 8696;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #000;
+  isolation: isolate;
+}
+
+.poster-base {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sprite {
+  position: absolute;
+  display: block;
+  line-height: 0;
+  transform-origin: center;
+}
+
+.sprite img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Бирки слегка покачиваются, как подвешенные на петлях. */
+.top-tag {
+  animation: tag-sway 5.5s ease-in-out infinite;
+  transform-origin: 50% 12%;
+}
+
+.bottom-tag {
+  animation: tag-sway 6.5s ease-in-out infinite reverse;
+  transform-origin: 50% 10%;
+}
+
+.top-details {
+  animation: small-float 5s ease-in-out infinite;
+}
+
+@keyframes tag-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(0.35cqw); }
+}
+
+@keyframes small-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.4cqw); }
+}
+
+/* Бегущие строки: верхняя едет влево, нижняя — вправо. */
+.ticker {
+  position: absolute;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.ticker-track {
+  display: flex;
+  width: 202%;
+  height: auto;
+  gap: 0.5%;
+  animation: ticker-left 18s linear infinite;
+}
+
+.ticker-track img {
+  display: block;
+  flex: 0 0 49.75%;
+  width: 49.75%;
+  height: auto;
+}
+
+.ticker-lower .ticker-track {
+  animation-name: ticker-right;
+  animation-duration: 21s;
+}
+
+@keyframes ticker-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes ticker-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* Верхняя часть: карандаши, рукописная надпись и блокнот. */
+.pencils {
+  animation: pencil-move 7s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+
+@keyframes pencil-move {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-0.35cqw) rotate(-0.25deg); }
+}
+
+.handwriting {
+  animation: write-and-erase 9s ease-in-out infinite;
+}
+
+@keyframes write-and-erase {
+  0%, 8% { clip-path: inset(0 100% 0 0); opacity: 0.2; }
+  43%, 65% { clip-path: inset(0 0 0 0); opacity: 1; }
+  94%, 100% { clip-path: inset(0 100% 0 0); opacity: 0.2; }
+}
+
+.notebook {
+  animation: notebook-float 8s ease-in-out infinite;
+}
+
+@keyframes notebook-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.3cqw); }
+}
+
+/* Белые круги на блокноте по очереди закрываются синим и становятся звёздами. */
+.star-conversion {
+  position: absolute;
+  width: 16.4%;
+  height: 9.5%;
+  pointer-events: none;
+}
+
+.star-conversion::before,
+.star-conversion::after {
+  position: absolute;
+  inset: 0;
+  display: block;
+  content: "";
+}
+
+.star-conversion::before {
+  border-radius: 50%;
+  background: #1b71dc;
+  opacity: 0;
+  animation: cover-circle 8s ease-in-out infinite;
+}
+
+.star-conversion::after {
+  background: #fff;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 36%, 68% 58%, 79% 96%, 50% 74%, 21% 96%, 32% 58%, 2% 36%, 39% 35%);
+  opacity: 0;
+  transform: scale(0.35);
+  animation: show-star 8s ease-in-out infinite;
+}
+
+.star-one { left: 15.2%; top: 17.8%; }
+.star-two { left: 62.8%; top: 43.6%; }
+.star-three { left: 38.8%; top: 69.5%; }
+.star-four { left: 27.2%; top: 82.6%; }
+.star-two::before, .star-two::after { animation-delay: 1.5s; }
+.star-three::before, .star-three::after { animation-delay: 3s; }
+.star-four::before, .star-four::after { animation-delay: 4.5s; }
+
+@keyframes cover-circle {
+  0%, 34%, 100% { opacity: 0; }
+  45%, 88% { opacity: 1; }
+}
+
+@keyframes show-star {
+  0%, 41%, 100% { opacity: 0; transform: scale(0.35); }
+  52%, 88% { opacity: 1; transform: scale(1); }
+}
+
+/* Чековая лента печатается, а итоговая сумма меняется. */
+.receipt {
+  animation: receipt-print 8s steps(20, end) infinite;
+}
+
+@keyframes receipt-print {
+  0%, 5% { clip-path: inset(0 100% 0 0); }
+  48%, 78% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+
+.total-amount {
+  position: absolute;
+  left: 60.5%;
+  top: 70%;
+  width: 36%;
+  height: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff;
+  color: #1b71dc;
+  font-family: "Courier New", monospace;
+  font-size: 1.05cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.total-amount::after {
+  content: "2 240,00";
+  animation: grow-total 8s steps(1, end) infinite;
+}
+
+@keyframes grow-total {
+  0%, 20% { content: "2 240,00"; }
+  38% { content: "2 480,00"; }
+  56% { content: "2 790,00"; }
+  74% { content: "3 120,00"; }
+  92%, 100% { content: "3 450,00"; }
+}
+
+/* Часы: две стрелки вращаются вокруг центра циферблата. */
+.clock-hour-hand img,
+.clock-minute-hand img {
+  transform-origin: 52.2% 55.4%;
+}
+
+.clock-hour-hand img {
+  animation: clock-hour 42s linear infinite;
+}
+
+.clock-minute-hand img {
+  animation: clock-minute 13s linear infinite;
+}
+
+@keyframes clock-hour {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes clock-minute {
+  to { transform: rotate(360deg); }
+}
+
+/* Счёты: бусины немного качаются на подвесах. */
+.abacus-bead-left {
+  animation: bead-left 5s ease-in-out infinite;
+}
+
+.abacus-bead-one { animation: bead-up 4.5s ease-in-out infinite; }
+.abacus-bead-two { animation: bead-up 5.2s ease-in-out infinite reverse; }
+.abacus-bead-three { animation: bead-up 4.8s ease-in-out infinite; }
+.abacus-bead-four { animation: bead-up 5.5s ease-in-out infinite reverse; }
+
+@keyframes bead-left {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0.35cqw, -0.25cqw); }
+}
+
+@keyframes bead-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.5cqw); }
+}
+
+/* Подпись сначала появляется, затем на справке ставится печать. */
+.certificate {
+  animation: certificate-print 7.5s ease-in-out infinite;
+}
+
+@keyframes certificate-print {
+  0%, 8% { clip-path: inset(0 100% 0 0); }
+  52%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+.certificate-signature {
+  clip-path: inset(0 100% 0 0);
+  animation: signature-draw 7.5s ease-in-out infinite;
+}
+
+@keyframes signature-draw {
+  0%, 38% { clip-path: inset(0 100% 0 0); }
+  64%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+.certificate-stamp {
+  opacity: 0;
+  transform: translateY(-1.5cqw) rotate(-8deg) scale(1.25);
+  animation: stamp-down 7.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes stamp-down {
+  0%, 55% { opacity: 0; transform: translateY(-1.5cqw) rotate(-8deg) scale(1.25); }
+  65% { opacity: 1; transform: translateY(0.2cqw) rotate(2deg) scale(0.96); }
+  71%, 100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+/* Цифры таймера меняются без скриптов. Это декоративный цикл, не секундомер. */
+.timer-digits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.digit {
+  position: absolute;
+  top: 38.5%;
+  width: 12.5%;
+  height: 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 5.55cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.digit-one { left: 8.9%; }
+.digit-two { left: 27.2%; }
+.digit-three { left: 62.4%; }
+.digit-four { left: 80.8%; }
+
+.digit-one::after { content: "3"; animation: tens 24s steps(1, end) infinite; }
+.digit-two::after { content: "0"; animation: ones 24s steps(1, end) infinite; }
+.digit-three::after { content: "0"; animation: tens-seconds 24s steps(1, end) infinite; }
+.digit-four::after { content: "0"; animation: ones-seconds 24s steps(1, end) infinite; }
+
+@keyframes tens {
+  0%, 24.9% { content: "3"; }
+  25%, 49.9% { content: "2"; }
+  50%, 74.9% { content: "1"; }
+  75%, 100% { content: "0"; }
+}
+
+@keyframes ones {
+  0%, 4.9% { content: "0"; }
+  5%, 9.9% { content: "9"; }
+  10%, 14.9% { content: "8"; }
+  15%, 19.9% { content: "7"; }
+  20%, 24.9% { content: "6"; }
+  25%, 29.9% { content: "9"; }
+  30%, 34.9% { content: "8"; }
+  35%, 39.9% { content: "7"; }
+  40%, 44.9% { content: "6"; }
+  45%, 49.9% { content: "5"; }
+  50%, 54.9% { content: "9"; }
+  55%, 59.9% { content: "8"; }
+  60%, 64.9% { content: "7"; }
+  65%, 69.9% { content: "6"; }
+  70%, 74.9% { content: "5"; }
+  75%, 79.9% { content: "9"; }
+  80%, 84.9% { content: "8"; }
+  85%, 89.9% { content: "7"; }
+  90%, 94.9% { content: "6"; }
+  95%, 100% { content: "5"; }
+}
+
+@keyframes tens-seconds {
+  0%, 24.9% { content: "0"; }
+  25%, 49.9% { content: "5"; }
+  50%, 74.9% { content: "5"; }
+  75%, 100% { content: "0"; }
+}
+
+@keyframes ones-seconds {
+  0%, 4.9% { content: "0"; }
+  5%, 9.9% { content: "9"; }
+  10%, 14.9% { content: "8"; }
+  15%, 19.9% { content: "7"; }
+  20%, 24.9% { content: "6"; }
+  25%, 29.9% { content: "9"; }
+  30%, 34.9% { content: "8"; }
+  35%, 39.9% { content: "7"; }
+  40%, 44.9% { content: "6"; }
+  45%, 49.9% { content: "5"; }
+  50%, 54.9% { content: "9"; }
+  55%, 59.9% { content: "8"; }
+  60%, 64.9% { content: "7"; }
+  65%, 69.9% { content: "6"; }
+  70%, 74.9% { content: "5"; }
+  75%, 79.9% { content: "9"; }
+  80%, 84.9% { content: "8"; }
+  85%, 89.9% { content: "7"; }
+  90%, 94.9% { content: "6"; }
+  95%, 100% { content: "5"; }
+}
+
+/* Яблоко постепенно «съедается» с правого края. */
+.bite {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: #1b71dc;
+  opacity: 0;
+  transform: scale(0);
+  animation: bite-apple 12s ease-in-out infinite;
+}
+
+.bite-one { left: 69%; top: 28%; width: 26%; height: 24%; }
+.bite-two { left: 76%; top: 43%; width: 22%; height: 21%; animation-delay: 1.3s; }
+.bite-three { left: 67%; top: 53%; width: 25%; height: 24%; animation-delay: 2.6s; }
+
+@keyframes bite-apple {
+  0%, 7%, 100% { opacity: 0; transform: scale(0); }
+  20%, 75% { opacity: 1; transform: scale(1); }
+}
+
+/* Провод наушников немного перемещается вперёд и назад. */
+.headphone-cord {
+  animation: cord-back-forth 8s ease-in-out infinite;
+}
+
+@keyframes cord-back-forth {
+  0%, 100% { transform: translateX(-0.35cqw); }
+  50% { transform: translateX(0.65cqw); }
+}
+
+/* Пункты списка перечёркиваются по одному. */
+.strike {
+  position: absolute;
+  left: 23%;
+  width: 70%;
+  height: 0.55%;
+  display: block;
+  background: #fff;
+  opacity: 0.9;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: cross-task 18s ease-in-out infinite;
+}
+
+.strike-one { top: 28%; animation-delay: 0s; }
+.strike-two { top: 35.5%; animation-delay: 0.7s; }
+.strike-three { top: 44.5%; animation-delay: 1.4s; }
+.strike-four { top: 52%; animation-delay: 2.1s; }
+.strike-five { top: 59.5%; animation-delay: 2.8s; }
+.strike-six { top: 67%; animation-delay: 3.5s; }
+.strike-seven { top: 74%; animation-delay: 4.2s; }
+.strike-eight { top: 81.5%; animation-delay: 4.9s; }
+.strike-nine { top: 88.5%; animation-delay: 5.6s; }
+
+@keyframes cross-task {
+  0%, 8% { transform: scaleX(0); }
+  24%, 72% { transform: scaleX(1); }
+  92%, 100% { transform: scaleX(0); }
+}
+
+/* Маленькая панель мигает, пар над кружкой поднимается, кружка покачивается. */
+.control-panel {
+  animation: panel-pulse 4.8s ease-in-out infinite;
+}
+
+@keyframes panel-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+.mini-grid {
+  animation: grid-float 6s ease-in-out infinite;
+}
+
+@keyframes grid-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.3cqw); }
+}
+
+.cup {
+  animation: cup-rock 6s ease-in-out infinite;
+  transform-origin: 48% 78%;
+}
+
+@keyframes cup-rock {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(0.45deg); }
+}
+
+.steam {
+  animation: steam-rise 3.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes steam-rise {
+  0%, 100% { transform: translateY(0) scale(0.96); opacity: 0.65; }
+  50% { transform: translateY(-0.75cqw) scale(1.03); opacity: 1; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* На узких экранах сохраняем композицию и уменьшаем скорость движения. */
+@media (max-width: 700px) {
+  .ticker-track { animation-duration: 26s; }
+  .ticker-lower .ticker-track { animation-duration: 29s; }
+  .clock-hour-hand img { animation-duration: 60s; }
+  .clock-minute-hand img { animation-duration: 20s; }
+  .total-amount { font-size: 1.35cqw; }
+  .digit { font-size: 5.5cqw; }
+}
+
+/* Уважает системную настройку отключения анимации. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
